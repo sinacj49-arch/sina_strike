@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Signed Release APK
 
 on:
   push:
@@ -24,21 +24,51 @@ jobs:
           distribution: 'temurin'
           java-version: 17
 
-      - name: Install Capacitor and build Android
+      - name: Prepare Capacitor Android Project
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp index.html style.css game.js icon.png www/
+          cp icon.png assets/icon.png
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Sina Strike" "ir.sina.sinastrike" --web-dir=www
           npx cap add android
+          npx --yes @capacitor/assets generate --android || true
           npx cap sync android
+
+      - name: Set App Name
+        run: |
+          cat > android/app/src/main/res/values/strings.xml << 'EOF'
+          <?xml version='1.0' encoding='utf-8'?>
+          <resources>
+              <string name="app_name">سینا استرایک</string>
+              <string name="title_activity_main">سینا استرایک</string>
+              <string name="package_name">ir.sina.sinastrike</string>
+              <string name="custom_url_scheme">ir.sina.sinastrike</string>
+          </resources>
+          EOF
+
+      - name: Build Release APK
+        run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Upload APK
+      - name: Decode Keystore
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | tr -d '\r\n ' | base64 -d > release.jks
+
+      - name: Align and Sign APK
+        run: |
+          APK_UNSIGNED=$(find android/app/build/outputs/apk/release -name "*release*.apk" | head -n 1)
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -n 1)
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          "$ZIPALIGN" -v -p 4 "$APK_UNSIGNED" app-release-aligned.apk
+          "$APKSIGNER" sign --ks release.jks --ks-key-alias "${{ secrets.ANDROID_KEY_ALIAS }}" --ks-pass "pass:${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" --key-pass "pass:${{ secrets.ANDROID_KEY_PASSWORD }}" --out app-release-signed.apk app-release-aligned.apk
+          "$APKSIGNER" verify --verbose app-release-signed.apk
+
+      - name: Upload Signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: Sina-Strike-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Sina-Strike-Signed-APK
+          path: app-release-signed.apk
