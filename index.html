@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>سینا استرایک</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+<section id="menu" class="screen active">
+  <h1>سینا استرایک</h1>
+  <p class="sub">SINA STRIKE</p>
+  <button data-go="modes">شروع بازی</button>
+  <button data-go="shop">فروشگاه</button>
+  <button data-go="upgrade">ارتقا</button>
+  <button data-go="settings">تنظیمات</button>
+  <button data-go="about">درباره‌ی بازی</button>
+  <p class="info">سکه: <span class="coinsTxt">0</span> | رکورد بی‌نهایت: <span class="bestTxt">0</span></p>
+</section>
+
+<section id="modes" class="screen">
+  <button class="back" data-back>برگشت</button>
+  <h2>انتخاب حالت</h2>
+  <button data-go="levels">مرحله‌ای</button>
+  <button id="btnEndless">بی‌نهایت</button>
+</section>
+
+<section id="levels" class="screen">
+  <button class="back" data-back>برگشت</button>
+  <h2>انتخاب مرحله</h2>
+  <div id="grid"></div>
+</section>
+
+<section id="shop" class="screen">
+  <button class="back" data-back>برگشت</button>
+  <h2>فروشگاه</h2>
+  <p class="info">سکه: <span class="coinsTxt">0</span></p>
+  <div id="shopList"></div>
+  <div id="detail" class="overlay">
+    <canvas id="dCv" width="240" height="200"></canvas>
+    <h2 id="dName"></h2>
+    <p id="dDesc" class="info"></p>
+    <div id="dStats"></div>
+    <button id="dBuy"></button>
+    <button id="dClose">بستن</button>
+  </div>
+</section>
+
+<section id="upgrade" class="screen">
+  <button class="back" data-back>برگشت</button>
+  <h2>ارتقا</h2>
+  <p class="info">سکه: <span class="coinsTxt">0</span></p>
+  <div id="upList"></div>
+</section>
+
+<section id="settings" class="screen">
+  <button class="back" data-back>برگشت</button>
+  <h2>تنظیمات</h2>
+  <p class="info">کیفیت گرافیک</p>
+  <div class="row">
+    <button data-q="low">پایین</button>
+    <button data-q="medium">متوسط</button>
+    <button data-q="high">بالا</button>
+  </div>
+  <p class="info">صدا و موسیقی</p>
+  <button id="sMute">صدا: روشن</button>
+</section>
+
+<section id="about" class="screen">
+  <button class="back" data-back>برگشت</button>
+  <h2>درباره‌ی بازی</h2>
+  <p class="text">با کشیدن انگشت روی صفحه، جنگنده رو چپ و راست حرکت بده. شلیک خودکاره. دشمن‌ها رو نابود کن و سکه جمع کن. اگه دشمن یا گلوله‌ی اون به جنگنده یا پایین صفحه برسه، یه جان از دست می‌دی و ۲ جان داری (با ارتقا تا ۵ جان). توی حالت مرحله‌ای تا آخر مرحله دووم بیار و باس رو شکست بده تا مرحله‌ی بعد باز بشه. هر مرحله تا ۳ ستاره داره: رسیدن به نیمه‌ی مرحله، رسیدن به باس و شکست باس. مرحله‌ی ۳۰ نبرد نهاییه با همه‌ی باس‌ها. توی حالت بی‌نهایت تا جایی که می‌تونی دووم بیار و رکوردت رو بشکن. با سکه‌ها توی فروشگاه جنگنده‌های جدید بخر. سکه‌هایی که جمع می‌کنی حتی اگه وسط بازی خارج بشی برات می‌مونه.</p>
+  <p class="credit">تولید شده توسط سینا افیونی <span class="nick">(ملقب به سینا سی جِی)</span><span class="nickEn">sina cj</span></p>
+</section>
+
+<section id="game" class="screen">
+  <canvas id="cv"></canvas>
+  <div id="hud">
+    <span id="hHp"></span><span id="hScore"></span><span id="hCoins"></span><span id="hBest"></span><span id="hMode"></span><span id="hWing"></span>
+  </div>
+  <div id="bossBar"><i></i></div>
+  <button id="pauseBtn">II</button>
+  <button id="wingBtn">همراه ◆۷۵</button>
+  <div id="msg">رکوردت رو شکستی، آفرین!</div>
+  <div id="pauseBox" class="overlay">
+    <h2>توقف</h2>
+    <button id="bResume">ادامه‌ی بازی</button>
+    <button id="bMute">صدا: روشن</button>
+    <button id="bMenu">برگشت به منو</button>
+  </div>
+  <div id="cont" class="overlay">
+    <h2>باختی!</h2>
+    <p id="cText" class="info"></p>
+    <button id="cYes">ادامه با ۵۰۰ سکه</button>
+    <button id="cNo">نه، تموم کن</button>
+  </div>
+  <div id="result" class="overlay">
+    <h2 id="rTitle"></h2>
+    <p id="rText" class="info"></p>
+    <button id="rNext">مرحله‌ی بعد</button>
+    <button id="rRetry">دوباره</button>
+    <button id="rMenu">منو</button>
+  </div>
+  <div id="tut" class="overlay">
+    <h2>راهنمای سریع</h2>
+    <div class="fmsg">
+      <p>انگشتت رو روی صفحه بکش تا جنگنده <b>چپ و راست</b> بره. شلیک خودکاره.</p>
+      <p>دشمن‌ها رو بزن و <b>سکه</b> جمع کن. از گلوله‌های قرمز فرار کن؛ ۲ جان داری.</p>
+      <p>آخر هر مرحله یه <b>باس</b> منتظرته. با سکه‌ها توی منو جنگنده بخر و <b>ارتقا</b> بده.</p>
+      <p>توی مرحله‌ها با دکمه‌ی «همراه» پایین صفحه (۷۵ سکه) دو جنگنده‌ی کمکی ۳۰ ثانیه‌ای می‌گیری؛ توی حالت بی‌نهایت حباب‌های سبز همین کار رو رایگان می‌کنن.</p>
+      <p>دکمه‌ی II بالای صفحه بازی رو متوقف می‌کنه.</p>
+    </div>
+    <button id="tutBtn">فهمیدم، شروع کن</button>
+  </div>
+  <div id="final" class="overlay">
+    <h2>پیامی از سازنده</h2>
+    <div class="fmsg">
+      <p><b>سلام رفیق،</b><br>این پیام از طرف سازنده‌ی بازیه.</p>
+      <p>تو از میان بیست و نه باس گذشتی و تا مرحله‌ی ۳۰ دووم آوردی؛ کاری که فقط معدودی از پسش برمیان. هر بار که زمین نئونی زیر پات لرزید و تو ایستادی، اسمت یه ستاره‌ی تازه به این آسمان اضافه کرد.</p>
+      <p>الان فقط <b>حالت بی‌نهایت</b> برات مونده؛ جایی که خط پایانی وجود نداره و تنها حریف تو، رکورد خودته.</p>
+      <p>منتظر آپدیت بعدی باش؛ مرحله‌های خفن‌تر و دشمن‌های تازه توی راهن.</p>
+      <p class="sign">سینا افیونی (ملقب به سینا سی جِی)</p>
+    </div>
+    <button id="fClose">ادامه</button>
+  </div>
+</section>
+
+</div>
+<script src="game.js"></script>
+</body>
+</html>
